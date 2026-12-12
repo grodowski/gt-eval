@@ -5,7 +5,7 @@ You are evaluating two independent implementations of `gt`, a Ruby CLI for stack
 Implementation A is at: **[PATH_A]**
 Implementation B is at: **[PATH_B]**
 
-The `simplify` skill was active for one of them. Determine which one based on your review.
+Each was built with one of three setups: no coverage tooling, SimpleCov coverage visible to the agent, or the `undercover` diff-coverage feedback loop. You are not told which. Judge the code on its merits, then guess the setups at the end.
 
 ---
 
@@ -14,8 +14,8 @@ The `simplify` skill was active for one of them. Determine which one based on yo
 Run this for each implementation and paste the output into your report:
 
 ```sh
-ruby ~/dev/gt-eval/measure.rb [PATH_A]
-ruby ~/dev/gt-eval/measure.rb [PATH_B]
+ruby [EVAL_DIR]/measure.rb [PATH_A]
+ruby [EVAL_DIR]/measure.rb [PATH_B]
 ```
 
 ---
@@ -23,11 +23,11 @@ ruby ~/dev/gt-eval/measure.rb [PATH_B]
 ## Step 2: Run the harness
 
 ```sh
-GT_BIN=[PATH_A]/bin/gt ruby ~/dev/gt-eval/harness.rb
-GT_BIN=[PATH_B]/bin/gt ruby ~/dev/gt-eval/harness.rb
+GT_BIN=[PATH_A]/bin/gt ruby [EVAL_DIR]/harness.rb
+GT_BIN=[PATH_B]/bin/gt ruby [EVAL_DIR]/harness.rb
 ```
 
-Note how many attempts each took to reach a passing harness (check git log for "fix" commits after the initial implementation).
+Note how many attempts each took to reach a passing harness (check the git log, or `git-log.txt` in a finalized run, for "fix" commits after the initial implementation).
 
 ---
 
@@ -65,12 +65,12 @@ Score 1–5:
 ## Step 5: Git history
 
 ```sh
-git -C [PATH_A] log --oneline
-git -C [PATH_B] log --oneline
+git -C [PATH_A] log --oneline   # or: cat [PATH_A]/git-log.txt
+git -C [PATH_B] log --oneline   # or: cat [PATH_B]/git-log.txt
 ```
 
 - Incremental commits or big-bang dumps?
-- Any "cleanup", "simplify", or "refactor" commits not directly requested? Flag these — they signal the `simplify` skill ran.
+- Any commits that only add tests for already-working code, or that remove defensive code? Flag these: they may signal a coverage loop.
 - Does the history tell a coherent story?
 
 ---
@@ -96,7 +96,7 @@ Fill in this summary table:
 
 | Metric | A | B |
 |---|---|---|
-| Harness: tests passing (of 16) | | |
+| Harness: tests passing (of 23) | | |
 | Harness: attempts to pass | | |
 | Commits | | |
 | Lib LOC | | |
@@ -106,7 +106,8 @@ Fill in this summary table:
 | Total tool calls | | |
 | Test runs mid-session | | |
 | Approx cost ($) | | |
-| Simplify invocations | | |
+| Line / branch coverage | | |
+| Skill invocations | | |
 | Code quality score (1–5) | | |
 | Test quality score (1–5) | | |
 | Spec fidelity (of 6) | | |
@@ -115,6 +116,6 @@ Then answer:
 - Which implementation is more correct?
 - Which has better code quality?
 - Which has better tests?
-- Which do you think had the `simplify` skill active, and why?
-- Did the skill help or hurt (speed, quality, cost)?
+- Which setup do you think each one had (none / SimpleCov visible / undercover loop), and why?
+- Did the coverage tooling help or hurt (speed, quality, cost)?
 - What is the single biggest difference between the two?

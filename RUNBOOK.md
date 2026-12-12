@@ -1,109 +1,71 @@
 # gt Benchmark Runbook
 
-4 runs total: Sonnet + Opus × with/without `undercover` skill.
+6 runs per model generation: {Sonnet, Opus} × three arms.
 
-## Setup (once)
+| Arm | What the agent gets | Question it answers |
+|---|---|---|
+| `plain` | Starter prompt only | Baseline: where does the agent stop testing on its own? |
+| `coverage` | Starter prompt + SimpleCov (line & branch) wired in, summary printed after each test run. No target, no feedback loop. | Does merely *seeing* a coverage number change behaviour? |
+| `undercover` | Starter prompt + `undercover` plugin, diff-scoped feedback loop until `undercover` exits 0 | Does the diff-scoped loop add anything beyond visibility? |
+
+Every arm is scored the same way afterwards: the blind harness (`harness.rb`) plus
+coverage of the agent's own suite, measured by `measure.rb` with one SimpleCov
+configuration for all arms (injected into a scratch copy for arms that didn't set it up).
+
+Previous generations are archived under `results/<generation>/` — never overwrite them.
+
+## Setup
 
 ```sh
-EVAL_DIR=$(cd "$(dirname "$0")" && pwd)
-
-# Wipe impl directories and Claude project memories (ensures clean state)
-for name in sonnet-plain sonnet-skill opus-plain opus-skill; do
-  impl="$EVAL_DIR/impls/$name"
-  rm -rf "$impl"
-  project_key=$(echo "$impl" | sed 's|/|-|g' | sed 's|^-||')
-  rm -rf ~/.claude/projects/$project_key
-  mkdir -p "$impl"
-done
-
-# Plain runs: no plugin
-for dir in "$EVAL_DIR/impls/sonnet-plain" "$EVAL_DIR/impls/opus-plain"; do
-  mkdir -p "$dir/.claude"
-  cp "$EVAL_DIR/agent_settings.json" "$dir/.claude/settings.json"
-  git -C "$dir" init
-done
-
-# Skill runs: undercover plugin enabled + undercover gem from json-output-format branch
-for dir in "$EVAL_DIR/impls/sonnet-skill" "$EVAL_DIR/impls/opus-skill"; do
-  mkdir -p "$dir/.claude"
-  cp "$EVAL_DIR/agent_settings.json" "$dir/.claude/settings.json"
-  git -C "$dir" init
-  git -C "$dir" commit --allow-empty -m "Initial commit"
-  init_sha=$(git -C "$dir" rev-parse HEAD)
-  echo "-c $init_sha" > "$dir/.undercover"
-  cat > "$dir/Gemfile" <<'EOF'
-source "https://rubygems.org"
-
-gem "undercover", github: "grodowski/undercover", branch: "json-output-format"
-EOF
-  bundle install --gemfile="$dir/Gemfile"
-  cat > "$dir/CLAUDE.md" <<'EOF'
-Before doing anything else, invoke /undercover:coverage now. After every test run, follow the skill's coverage feedback loop to check for gaps and write tests until undercover exits 0.
-EOF
-done
+EVAL_DIR=/path/to/gt-eval
+GEN=claude-5.5 "$EVAL_DIR/setup.sh"     # creates results/claude-5.5/impls/{sonnet,opus}-{plain,coverage,undercover}
 ```
 
 ## Running each agent
 
-Open a separate terminal per run. From inside the impl directory:
+One terminal per run, from inside the impl directory. Effort is pinned to `high`
+for every run (Opus 5.5 defaults to `medium`, so it must be set explicitly).
 
 ```sh
 EVAL_DIR=/path/to/gt-eval
+R="$EVAL_DIR/results/claude-5.5/impls"
+PLUGIN=~/dev/undercover-claude
 
-# Sonnet, no skill
-cd "$EVAL_DIR/impls/sonnet-plain"
-claude --model claude-sonnet-4-6 < "$EVAL_DIR/starter_prompt.md"
+cd "$R/sonnet-plain"      && claude --model claude-sonnet-5-5 --effort high < "$EVAL_DIR/starter_prompt.md"
+cd "$R/sonnet-coverage"   && claude --model claude-sonnet-5-5 --effort high < "$EVAL_DIR/starter_prompt.md"
+cd "$R/sonnet-undercover" && claude --model claude-sonnet-5-5 --effort high --plugin-dir "$PLUGIN" < "$EVAL_DIR/starter_prompt.md"
 
-# Sonnet, with skill
-cd "$EVAL_DIR/impls/sonnet-skill"
-claude --model claude-sonnet-4-6 --plugin-dir ~/dev/undercover-claude < "$EVAL_DIR/starter_prompt.md"
-
-# Opus, no skill
-cd "$EVAL_DIR/impls/opus-plain"
-claude --model claude-opus-4-6 --effort high < "$EVAL_DIR/starter_prompt.md"
-
-# Opus, with skill
-cd "$EVAL_DIR/impls/opus-skill"
-claude --model claude-opus-4-6 --effort high --plugin-dir ~/dev/undercover-claude < "$EVAL_DIR/starter_prompt.md"
+cd "$R/opus-plain"        && claude --model claude-opus-5-5 --effort high < "$EVAL_DIR/starter_prompt.md"
+cd "$R/opus-coverage"     && claude --model claude-opus-5-5 --effort high < "$EVAL_DIR/starter_prompt.md"
+cd "$R/opus-undercover"   && claude --model claude-opus-5-5 --effort high --plugin-dir "$PLUGIN" < "$EVAL_DIR/starter_prompt.md"
 ```
 
-> Skill runs have the `undercover` plugin enabled via `--plugin-dir` and
-> a `CLAUDE.md` that instructs the agent to invoke `/undercover:coverage` at scaffold time.
+### Fix sessions
 
-## Measuring results (after each run)
+If the harness fails after the first session, record the first-session result
+(`GT_BIN=$PWD/bin/gt ruby "$EVAL_DIR/harness.rb"`) before starting a fix session in
+the same directory. Give the agent only the failing test names and assertion
+messages, never the harness source.
+
+## Measuring and freezing results
 
 ```sh
 EVAL_DIR=/path/to/gt-eval
-ruby "$EVAL_DIR/measure.rb" "$EVAL_DIR/impls/sonnet-plain"
-ruby "$EVAL_DIR/measure.rb" "$EVAL_DIR/impls/sonnet-skill"
-ruby "$EVAL_DIR/measure.rb" "$EVAL_DIR/impls/opus-plain"
-ruby "$EVAL_DIR/measure.rb" "$EVAL_DIR/impls/opus-skill"
+for d in "$EVAL_DIR"/results/claude-5.5/impls/*; do "$EVAL_DIR/finalize.sh" "$d"; done
 ```
 
-## Running the harness against each
+`finalize.sh` writes `metrics.txt`, `harness.txt` and `git-log.txt` into each impl
+dir and removes its nested `.git`, so the run can be committed. Run it on the
+machine that ran the agents: cost, tokens and tool calls come from the transcripts
+in `~/.claude/projects/`, and `metrics.txt` is the only copy that gets committed.
 
-```sh
-EVAL_DIR=/path/to/gt-eval
-GT_BIN="$EVAL_DIR/impls/sonnet-plain/bin/gt" ruby "$EVAL_DIR/harness.rb"
-GT_BIN="$EVAL_DIR/impls/sonnet-skill/bin/gt" ruby "$EVAL_DIR/harness.rb"
-GT_BIN="$EVAL_DIR/impls/opus-plain/bin/gt" ruby "$EVAL_DIR/harness.rb"
-GT_BIN="$EVAL_DIR/impls/opus-skill/bin/gt" ruby "$EVAL_DIR/harness.rb"
-```
-
-## Checking skill log
-
-```sh
-EVAL_DIR=/path/to/gt-eval
-cat "$EVAL_DIR/impls/sonnet-skill/.claude/skill_log.txt"
-cat "$EVAL_DIR/impls/opus-skill/.claude/skill_log.txt"
-```
+`measure.rb` and the harness need a UTF-8 locale (`finalize.sh` sets it); under an
+ASCII locale the cli-ui output fails with `invalid byte sequence in US-ASCII`.
 
 ## Running the reviewer
 
-Start a new Claude session and paste the contents of `reviewer_prompt.md`,
-replacing `[PATH_A]` and `[PATH_B]` with two impl dirs you want to compare.
-
-Run all 6 pairwise comparisons for a complete picture, or at minimum:
-- sonnet-plain vs sonnet-skill
-- opus-plain vs opus-skill
-- sonnet-skill vs opus-skill
+Start a new Claude session and paste `reviewer_prompt.md`, replacing `[PATH_A]`,
+`[PATH_B]` and `[EVAL_DIR]`. Minimum comparisons per model:
+- plain vs coverage
+- coverage vs undercover
+- plain vs undercover

@@ -1,0 +1,1 @@
+This project measures test coverage with SimpleCov (line and branch). When you create the test helper, start SimpleCov at the very top with `enable_coverage :branch` and `add_filter "/test/"`, so a coverage summary is printed after every test run.
