@@ -1,7 +1,7 @@
 {
   "Unit Tests": {
     "coverage": {
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt.rb": {
         "lines": [
           null,
           null,
@@ -16,7 +16,7 @@
         "branches": {
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/version.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/version.rb": {
         "lines": [
           null,
           null,
@@ -27,7 +27,7 @@
         "branches": {
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/git.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/git.rb": {
         "lines": [
           null,
           null,
@@ -123,7 +123,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/stack.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/stack.rb": {
         "lines": [
           null,
           null,
@@ -241,7 +241,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/cli.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/cli.rb": {
         "lines": [
           null,
           null,
@@ -303,7 +303,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/create.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/create.rb": {
         "lines": [
           null,
           null,
@@ -429,7 +429,106 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/restack.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/modify.rb": {
+        "lines": [
+          null,
+          null,
+          1,
+          null,
+          1,
+          1,
+          1,
+          1,
+          6,
+          6,
+          6,
+          null,
+          null,
+          1,
+          6,
+          6,
+          null,
+          null,
+          6,
+          6,
+          6,
+          null,
+          null,
+          6,
+          6,
+          6,
+          6,
+          6,
+          null,
+          null,
+          null,
+          6,
+          6,
+          6,
+          6,
+          null,
+          null,
+          null,
+          null,
+          6,
+          6,
+          2,
+          2,
+          null,
+          null,
+          null,
+          6,
+          6,
+          null,
+          6,
+          null,
+          null,
+          1,
+          null,
+          1,
+          6,
+          13,
+          1,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "branches": {
+          "[:if, 0, 26, 10, 26, 79]": {
+            "[:then, 1, 26, 10, 26, 67]": 1,
+            "[:else, 2, 26, 10, 26, 79]": 5
+          },
+          "[:if, 3, 32, 8, 37, 11]": {
+            "[:then, 4, 33, 10, 36, 13]": 6,
+            "[:else, 5, 32, 8, 37, 11]": 0
+          },
+          "[:if, 6, 41, 8, 44, 11]": {
+            "[:then, 7, 42, 10, 43, 42]": 2,
+            "[:else, 8, 41, 8, 44, 11]": 4
+          },
+          "[:if, 9, 47, 14, 47, 46]": {
+            "[:then, 10, 47, 24, 47, 36]": 6,
+            "[:else, 11, 47, 39, 47, 46]": 0
+          },
+          "[:unless, 12, 48, 8, 48, 94]": {
+            "[:else, 13, 48, 8, 48, 94]": 6,
+            "[:then, 14, 48, 8, 48, 50]": 0
+          },
+          "[:while, 15, 57, 8, 62, 11]": {
+            "[:body, 16, 58, 10, 61, 13]": 1
+          },
+          "[:case, 17, 58, 10, 61, 13]": {
+            "[:when, 18, 60, 12, 60, 33]": 1,
+            "[:else, 19, 58, 10, 61, 13]": 0
+          }
+        }
+      },
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/restack.rb": {
         "lines": [
           null,
           null,
@@ -599,7 +698,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/log.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/log.rb": {
         "lines": [
           null,
           null,
@@ -652,7 +751,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/sync.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/sync.rb": {
         "lines": [
           null,
           null,
@@ -752,7 +851,7 @@
           }
         }
       },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/navigate.rb": {
+      "/Users/mrgrodo/dev/gt-impl-sonnet-plain/lib/gt/commands/navigate.rb": {
         "lines": [
           null,
           null,
@@ -829,107 +928,8 @@
             "[:else, 16, 40, 8, 43, 11]": 3
           }
         }
-      },
-      "/home/user/gt-eval/impls/sonnet-plain/lib/gt/commands/modify.rb": {
-        "lines": [
-          null,
-          null,
-          1,
-          null,
-          1,
-          1,
-          1,
-          1,
-          6,
-          6,
-          6,
-          null,
-          null,
-          1,
-          6,
-          6,
-          null,
-          null,
-          6,
-          6,
-          6,
-          null,
-          null,
-          6,
-          6,
-          6,
-          6,
-          6,
-          null,
-          null,
-          null,
-          6,
-          6,
-          6,
-          6,
-          null,
-          null,
-          null,
-          null,
-          6,
-          6,
-          2,
-          2,
-          null,
-          null,
-          null,
-          6,
-          6,
-          null,
-          6,
-          null,
-          null,
-          1,
-          null,
-          1,
-          6,
-          13,
-          1,
-          null,
-          1,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ],
-        "branches": {
-          "[:if, 0, 26, 10, 26, 79]": {
-            "[:then, 1, 26, 10, 26, 67]": 1,
-            "[:else, 2, 26, 10, 26, 79]": 5
-          },
-          "[:if, 3, 32, 8, 37, 11]": {
-            "[:then, 4, 33, 10, 36, 13]": 6,
-            "[:else, 5, 32, 8, 37, 11]": 0
-          },
-          "[:if, 6, 41, 8, 44, 11]": {
-            "[:then, 7, 42, 10, 43, 42]": 2,
-            "[:else, 8, 41, 8, 44, 11]": 4
-          },
-          "[:if, 9, 47, 14, 47, 46]": {
-            "[:then, 10, 47, 24, 47, 36]": 6,
-            "[:else, 11, 47, 39, 47, 46]": 0
-          },
-          "[:unless, 12, 48, 8, 48, 94]": {
-            "[:else, 13, 48, 8, 48, 94]": 6,
-            "[:then, 14, 48, 8, 48, 50]": 0
-          },
-          "[:while, 15, 57, 8, 62, 11]": {
-            "[:body, 16, 58, 10, 61, 13]": 1
-          },
-          "[:case, 17, 58, 10, 61, 13]": {
-            "[:when, 18, 60, 12, 60, 33]": 1,
-            "[:else, 19, 58, 10, 61, 13]": 0
-          }
-        }
       }
     },
-    "timestamp": 1797070878
+    "timestamp": 1776516480
   }
 }
